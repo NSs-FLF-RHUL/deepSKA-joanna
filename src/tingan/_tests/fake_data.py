@@ -98,3 +98,30 @@ def fake_concatenated_file(n_files: int, string: str = "PSR") -> Path:
             f.write(string + "\n")
             f.write(f"some random text: {i}\n")
     return path
+
+
+def fake_json_par_file() -> Path:
+    """Create a fake JSON pulsar par file in JBO format."""
+    path = Path(mkdtemp())
+    path = path / "J1928+1746"
+    path.mkdir()
+    file_path = path / "model_params.json"
+    par_dict = {
+        "pepoch": 55000,
+        "F0": 1.0,
+        "F1": 1e-13,
+        "F2": 1e-25,
+        "TNRedAmp": -9.5,
+        "TNRedGam": -5.1,
+        "TNRedLog": 0,
+        "TNRedLog_factor": 2.0,
+        "TNRedC": 400,
+        "TNRedGam2": None,
+        "TNRedAmp2": None,
+        "omega": 0.0002,
+        "epoch": 55000,
+    }
+    with file_path.open("w") as f:
+        json.dump(par_dict, f)
+
+    return path
