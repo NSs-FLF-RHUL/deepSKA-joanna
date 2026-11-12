@@ -6,6 +6,7 @@ import numpy as np
 from astropy import units as u
 from astropy.table import Table
 from astropy.time import TimeDelta
+from numpy.linalg import LinAlgError
 from pandas import DataFrame
 from pint import toa
 from pint.fitter import WLSFitter
@@ -162,12 +163,15 @@ def fit_toas_with_timing_model_and_red_noise(
     f = WLSFitter(toas, tm_temp)
     f.fit_toas()
     tm_fitted = f.model
-
-    tm_fitted_pl = plrednoise_from_wavex(tm_fitted)
-    print("Model fitted to fake data:")
-    print(tm_fitted_pl)
     tm_fitted.write_parfile(psr_path / "mockfit_parfile_wavex.par")
-    tm_fitted_pl.write_parfile(psr_path / "mockfit_parfile_PL.par")
+
+    try:
+        tm_fitted_pl = plrednoise_from_wavex(tm_fitted)
+        print("Model fitted to fake data:")
+        print(tm_fitted_pl)
+        tm_fitted_pl.write_parfile(psr_path / "mockfit_parfile_PL.par")
+    except LinAlgError:
+        print("Failed to convert wavex to PL red noise.")
 
     plot_and_save_residuals(
         toas.get_mjds(),
