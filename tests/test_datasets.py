@@ -5,6 +5,7 @@ import pytest
 from pint.toa import get_TOAs
 
 from tingan import datasets
+from tingan._tests.fake_data import fake_json_par_file
 
 
 @pytest.mark.parametrize(
@@ -34,3 +35,17 @@ def test_toas_to_timellm_format_list(toas) -> None:
             dtype="<U29",
         ),
     )
+
+
+def test_get_model_from_json() -> None:
+    """Test conversion of pulsar JSON par file to standard par file."""
+    json_path = fake_json_par_file()
+    m = datasets.get_model_from_json(json_path, "GBT")
+    assert m.PSR.value == "J1928+1746"
+    assert m.F0.value == 1.0
+    assert np.isclose(m.F1.value, 1e-13)
+    assert np.isclose(m.F2.value, 1e-25)
+    assert m.TNREDAMP.value == -9.5
+    assert m.TNREDGAM.value == -5.1
+    assert m.TNREDC.value == 400
+    assert m.PHOFF.value == 0
