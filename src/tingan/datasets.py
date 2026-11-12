@@ -414,7 +414,6 @@ def get_model_from_json(
     ipsr = ipsr[0]
 
     psr_param = load_json(f"{psr_path}/model_params.json")
-    _, nwav = load_rednoise_model(f"{psr_path}/tempo2_fit_info.npz")
 
     for par in ["DM", "RAJ", "DECJ"]:
         if par not in psr_param:
@@ -432,7 +431,7 @@ def get_model_from_json(
         f"DM            {psr_param['DM']}\n"
         f"TNREDAMP      {psr_param['TNRedAmp']}\n"
         f"TNREDGAM      {psr_param['TNRedGam']}\n"
-        f"TNREDC        {nwav}\n"
+        f"TNREDC        {psr_param['TNRedC']}\n"
         f"TZRMJD        {Time(psr_param['pepoch'], format='mjd', scale='tdb')}\n"
         f"TZRFRQ        1400\n"
         f"TZRSITE       {obs}\n"
