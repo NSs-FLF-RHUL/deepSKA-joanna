@@ -48,61 +48,56 @@ def test_marginalize_2d_kde_with_rand(rng: np.random.Generator) -> None:
     assert np.isclose(np.std(kde[0][::-1] / kde_pdf), 0.0)
 
 
-def test_fit_residual_gp() -> None:
+def test_fit_residual_gp(rng: np.random.Generator) -> None:
     """Test Gaussian Process fit to simple data."""
     x = np.linspace(0, 10, 101)
     y = np.sin(x)
-    rng = np.random.default_rng(100)
     y += rng.uniform(low=-0.1, high=0.1, size=101)
     gpr, score, mean, std = gp.fit_residual_gp(x, y)
     assert np.isclose(
-        gpr.kernel_.get_params()["k1__k1__constant_value"], 6.012942163094865
+        gpr.kernel_.get_params()["k1__k1__constant_value"], 5.211476066841536
     )
     assert np.isclose(gpr.kernel_.get_params()["k1__k2__nu"], 1.5)
     assert np.isclose(
-        gpr.kernel_.get_params()["k1__k2__length_scale"], 5.319496504948747
+        gpr.kernel_.get_params()["k1__k2__length_scale"], 4.828639137044185
     )
-    assert np.isclose(gpr.kernel_.get_params()["k2__noise_level"], 0.005939190406783511)
-    assert np.isclose(score, 0.9953953125232637)
-    assert np.isclose(mean, 0.18859336795848478)
-    assert np.isclose(std, 0.6765636601856538)
+    assert np.isclose(gpr.kernel_.get_params()["k2__noise_level"], 0.007426121937694952)
+    assert np.isclose(score, 0.9942112027498299)
+    assert np.isclose(mean, 0.18876429525447433)
+    assert np.isclose(std, 0.6745919783494256)
 
 
 @pytest.mark.parametrize(
-    ("kernel", "seed", "expected_answer"),
+    ("kernel", "expected_answer"),
     [
         pytest.param(
             WhiteKernel(1.5),
-            44,
             np.array(
                 [
-                    -3.36470385,
-                    1.82627574,
-                    -0.73718275,
-                    -0.30328934,
-                    0.87848262,
-                    1.2130447,
-                    -0.80404935,
-                    1.30235749,
-                    -0.84394868,
-                    -0.00987443,
-                    -0.24607337,
+                    0.6661255,
+                    -0.12614437,
+                    1.913494,
+                    0.63759422,
+                    -2.10278747,
+                    -2.0578226,
+                    -0.98382349,
+                    -0.70915935,
+                    0.72080432,
+                    0.73362971,
+                    -0.5218962,
                 ]
             ),
             id="white",
         ),
-        pytest.param(
-            ConstantKernel(1.0), 42, np.array(11 * [-1.38408539]), id="constant"
-        ),
+        pytest.param(ConstantKernel(1.0), np.array(11 * [-0.54388919]), id="constant"),
     ],
 )
 def test_sample_residual(
-    kernel: Kernel, seed: int, expected_answer: np.ndarray
+    kernel: Kernel, expected_answer: np.ndarray, rng: np.random.Generator
 ) -> None:
     """Test sampling form Gaussian Process."""
     x = np.linspace(0, 1, 11)
     gpr = GaussianProcessRegressor(kernel=kernel)
-    rng = np.random.default_rng(seed)
     assert np.allclose(gp.sample_residual(x, gpr, rng), expected_answer)
 
 
