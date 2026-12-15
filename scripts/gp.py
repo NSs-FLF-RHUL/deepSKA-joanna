@@ -70,10 +70,10 @@ def load_timing_results(
 
 def fit_residuals_with_gp(
     resid: np.ndarray, res_err: np.ndarray | None, nu: float, psr_path: Path
-) -> tuple[GaussianProcessRegressor, float, float, float]:
+) -> dict:
     """Fit timing residuals, and plot the pre- adn post-fit kernels."""
     # Fit a Gaussian process to the residuals
-    gpr, score, rm, rs = fit_residual_gp(
+    fit_dict = fit_residual_gp(
         t_list=resid[:, 0],
         residual_list=resid[:, 2],
         n_restarts=5,
@@ -81,12 +81,12 @@ def fit_residuals_with_gp(
         err_list=res_err,
     )
     # Check fitted paameters are within bounds
-    check_kernel(gpr.get_params())
+    check_kernel(fit_dict["GPRegressor"].get_params())
 
-    fig = plot_kernels(gpr, score=score)
+    fig = plot_kernels(fit_dict["GPRegressor"], score=fit_dict["score"])
     fig.savefig(psr_path / "kernels.png")
 
-    return gpr, score, rm, rs
+    return fit_dict
 
 
 def simulate_red_noise(gam: float, amp: float, npred: int, delta: float) -> np.ndarray:
@@ -254,10 +254,10 @@ if __name__ == "__main__":
             continue
 
         # Fit a Gaussian process to the residuals
-        gp_regressor, regression_score, resid_mean, resid_std = fit_residuals_with_gp(
+        fit_dict = fit_residuals_with_gp(
             residuals, err if args.err else None, args.nu, psr
         )
-        if regression_score < 0.5:
+        if fit_dict["score"] < 0.5:
             continue
 
         # Past and future observation times
@@ -270,7 +270,12 @@ if __name__ == "__main__":
             pred_delta,
         )
         # Sample residuals from the fitted Gaussian Process
-        noise_resid = simulate_residuals(mjd_pred, gp_regressor, resid_std, resid_mean)
+        noise_resid = simulate_residuals(
+            mjd_pred,
+            fit_dict["GPRegressor"],
+            fit_dict["resid_std"],
+            fit_dict["resid_mean"],
+        )
         print("Model fitted to real data:")
         print(timing_model)
 
