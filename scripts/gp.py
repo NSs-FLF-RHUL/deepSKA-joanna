@@ -257,19 +257,21 @@ if __name__ == "__main__":
         # Past and future observation times
         mjd_all = np.concatenate((residuals[:, 0], mjd_pred)).reshape(-1, 1)
 
-        noise = simulate_red_noise(
+        noise_red = simulate_red_noise(
             timing_model.TNREDGAM.value,
             timing_model.TNREDAMP.value,
             args.npred,
             pred_delta,
         )
         # Sample residuals from the fitted Gaussian Process
-        noise1 = simulate_residuals(mjd_pred, gp_regressor, resid_std, resid_mean)
+        noise_resid = simulate_residuals(mjd_pred, gp_regressor, resid_std, resid_mean)
         print("Model fitted to real data:")
         print(timing_model)
 
         # Create TOAs for future observation given the timing model we just created
-        noisy_toas = simulate_noisy_toas(timing_model, mjd_pred, [noise, noise1], psr)
+        noisy_toas = simulate_noisy_toas(
+            timing_model, mjd_pred, [noise_red, noise_resid], psr
+        )
 
         # Fit timing model to future TOAs
         fit_toas_with_timing_model_and_red_noise(noisy_toas, timing_model, psr)
