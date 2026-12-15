@@ -266,7 +266,7 @@ def plot_residuals(
     ax: plt.Axes,
     err_s: np.ndarray | None = None,
     **kwargs: Any,  # noqa: ANN401
-) -> None:
+) -> plt.Figure:
     """
     Plot timing noise residuals.
 
@@ -282,6 +282,8 @@ def plot_residuals(
     ax.errorbar(dates_mjd, resid_s - resid_s.mean(), err_s, **kwargs)
     ax.set_xlabel("MJD")
     ax.set_ylabel("Residuals [s]")
+
+    return ax.get_figure()
 
 
 def plot_nn_graph(
