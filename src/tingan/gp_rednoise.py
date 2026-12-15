@@ -241,7 +241,7 @@ def fit_residual_gp(  # noqa: PLR0913
     err_list: np.ndarray | None = None,
     *,
     normalize_y: bool = True,
-) -> tuple[GaussianProcessRegressor, float, float, float]:
+) -> dict:
     r"""
     Fit a Matérn GP to the residuals.
 
@@ -285,7 +285,12 @@ def fit_residual_gp(  # noqa: PLR0913
     gp.fit(t_all, r_norm)
     score = gp.score(t_all, r_norm)
 
-    return gp, score, r_mean, r_std
+    return {
+        "GPRegressor": gp,
+        "score": score,
+        "resid_mean": r_mean,
+        "resid_std": r_std,
+    }
 
 
 def sample_residual(
