@@ -1,3 +1,4 @@
+import warnings
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -171,20 +172,23 @@ def fit_toas_with_timing_model_and_red_noise(
         toas.get_errors().to(u.s),
         psr_path / "mock_postfit_resid.png",
     )
-    
+
     tm_fitted_pl = None
     try:
         tm_fitted_pl = plrednoise_from_wavex(tm_fitted)
     except LinAlgError as lalg_error:
-        # Note that here, you are implicitly suppressing an exception since you're
-        # catching it and just printing text to the screen, so the log is going to be
-        # lost.
-        print("Failed to convert wavex to PL red noise.")
+        print(
+            "Failed to convert wavex to PL red noise, see stacktrace:\n",
+            str(lalg_error),
+        )
+        warnings.warn(
+            "Failed to convert wavex to PL red noise:\n" + str(lalg_error),
+            stacklevel=2,
+        )
     if tm_fitted_pl is not None:
         print("Model fitted to fake data:")
         print(tm_fitted_pl)
         tm_fitted_pl.write_parfile(psr_path / "mockfit_parfile_PL.par")
-
 
 
 if __name__ == "__main__":
