@@ -275,7 +275,7 @@ def plot_residuals(
 
     :param dates_mjd: dates/TOAs in MJD units
     :param resid_s: residuals in seconds
-    :param ax: axe to plot on
+    :param ax: Axes to plot on
     :param err_s: errors on the TOAs, in seconds
     :param kwargs: keyword arguments passed on to the call drawing the plot markers
     """
