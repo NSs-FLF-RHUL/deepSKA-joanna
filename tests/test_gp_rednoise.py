@@ -53,7 +53,8 @@ def test_fit_residual_gp(rng: np.random.Generator) -> None:
     x = np.linspace(0, 10, 101)
     y = np.sin(x)
     y += rng.uniform(low=-0.1, high=0.1, size=101)
-    gpr, score, mean, std = gp.fit_residual_gp(x, y)
+    fit_dict = gp.fit_residual_gp(x, y)
+    gpr = fit_dict["GPRegressor"]
     assert np.isclose(
         gpr.kernel_.get_params()["k1__k1__constant_value"], 5.211476066841536
     )
@@ -62,9 +63,9 @@ def test_fit_residual_gp(rng: np.random.Generator) -> None:
         gpr.kernel_.get_params()["k1__k2__length_scale"], 4.828639137044185
     )
     assert np.isclose(gpr.kernel_.get_params()["k2__noise_level"], 0.007426121937694952)
-    assert np.isclose(score, 0.9942112027498299)
-    assert np.isclose(mean, 0.18876429525447433)
-    assert np.isclose(std, 0.6745919783494256)
+    assert np.isclose(fit_dict["score"], 0.9942112027498299)
+    assert np.isclose(fit_dict["resid_mean"], 0.18876429525447433)
+    assert np.isclose(fit_dict["resid_std"], 0.6745919783494256)
 
 
 @pytest.mark.parametrize(
