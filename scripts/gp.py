@@ -230,6 +230,12 @@ if __name__ == "__main__":
     parser.add_argument(
         "--data_path", required=True, type=str, help="Path to data files"
     )
+    parser.add_argument(
+        "-d",
+        "--display",
+        action="store_true",
+        help="If True, display figures in the GUI interface.",
+    )
 
     args = parser.parse_args()
 
@@ -276,4 +282,5 @@ if __name__ == "__main__":
         # Fit timing model to future TOAs
         fit_toas_with_timing_model_and_red_noise(noisy_toas, timing_model, psr)
 
-        plt.show()
+        if args.display:
+            plt.show()
