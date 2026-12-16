@@ -39,6 +39,54 @@ def load_config(script: str | None = None) -> argparse.Namespace:
     return parser.parse_args(namespace=t_args)
 
 
+def gp_config() -> argparse.Namespace:
+    """Parse arguments for the gp.py script."""
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--err",
+        required=False,
+        default=False,
+        type=bool,
+        help="Use TOAs errors in GP fit",
+    )
+    parser.add_argument(
+        "--nu",
+        required=False,
+        default=1.5,
+        type=float,
+        help="Matérn smoothness parameter",
+    )
+    parser.add_argument(
+        "--npred",
+        required=False,
+        default=200,
+        type=int,
+        help="Number of TOA predictions",
+    )
+    parser.add_argument(
+        "--dpred",
+        required=False,
+        default=14,
+        type=float,
+        help="Days between predictions",
+    )
+    parser.add_argument(
+        "--obs", required=False, default="jodrell", type=str, help="Observatory"
+    )
+    parser.add_argument(
+        "--data_path", required=True, type=str, help="Path to data files"
+    )
+    parser.add_argument(
+        "-d",
+        "--display",
+        action="store_true",
+        help="If True, display figures in the GUI interface.",
+    )
+
+    return parser.parse_args()
+
+
 def set_fixed_sim_with_timellm_args(args: argparse.Namespace) -> None:
     """
     Set fixed arguments for the sim_with_timellm script.
