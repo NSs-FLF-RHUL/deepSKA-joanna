@@ -1,11 +1,13 @@
 import io
+import json
+from pathlib import Path
+from tempfile import mkdtemp
 
 import numpy as np
 import pytest
 from pint.toa import get_TOAs
 
 from tingan import datasets
-from tingan._tests.fake_data import fake_json_par_file
 
 
 @pytest.mark.parametrize(
@@ -37,10 +39,37 @@ def test_toas_to_timellm_format_list(toas) -> None:
     )
 
 
-def test_get_model_from_json() -> None:
+@pytest.fixture(scope="session")
+def fake_json_par_file() -> Path:
+    """Create a fake JSON pulsar par file in JBO format."""
+    path = Path(mkdtemp())
+    path = path / "J1928+1746"
+    path.mkdir()
+    file_path = path / "model_params.json"
+    par_dict = {
+        "pepoch": 55000,
+        "F0": 1.0,
+        "F1": 1e-13,
+        "F2": 1e-25,
+        "TNRedAmp": -9.5,
+        "TNRedGam": -5.1,
+        "TNRedLog": 0,
+        "TNRedLog_factor": 2.0,
+        "TNRedC": 400,
+        "TNRedGam2": None,
+        "TNRedAmp2": None,
+        "omega": 0.0002,
+        "epoch": 55000,
+    }
+    with file_path.open("w") as f:
+        json.dump(par_dict, f)
+
+    return path
+
+
+def test_get_model_from_json(fake_json_par_file: Path) -> None:
     """Test conversion of pulsar JSON par file to standard par file."""
-    json_path = fake_json_par_file()
-    m = datasets.get_model_from_json(json_path, "GBT")
+    m = datasets.get_model_from_json(fake_json_par_file, "GBT")
     assert m.PSR.value == "J1928+1746"
     assert m.F0.value == 1.0
     assert np.isclose(m.F1.value, 1e-13)
