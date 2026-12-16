@@ -11,7 +11,6 @@ from torch.utils.data import ConcatDataset, DataLoader, Dataset, Subset
 from tingan.datasets import (
     fake_dataset_timellm_format,
     partim_to_timellm_format,
-    split,
     split_tim_and_par_files,
     toas_to_timellm_format,
 )
@@ -162,27 +161,6 @@ def create_dataset_from_tim_and_par_files(args: Namespace) -> None:
     ]
     frame = pd.concat(dfs, axis=0, ignore_index=True)
     frame.to_csv(path_data, header=["date", "resid_s", "err_s"], index=False)
-
-
-def create_regular_dataset_from_csv(args: Namespace) -> tuple[Namespace, list, list]:
-    """Create regular dataset from irregular dataset stored in csv file."""
-    path_data = compute_path_data(args)
-    split_pars = args.data_path[:-4].split("_")
-    ichunk = split(
-        str(path_data)[:-33] + ".csv",
-        tsamp=float(split_pars[-3].split("tsamp")[1]),
-        tol=float(split_pars[-2].split("tol")[1]),
-        min_len=int(float(split_pars[-1].split("atleast")[1])),
-    )
-    td, vd = [], []
-    local_root = args.data_path[:-4]
-    for iii in range(ichunk):
-        args.data_path = f"{local_root}_chunk{iii}.csv"
-        train_data, _, vali_data, _ = create_timellm_datasets(args)
-        td.append(train_data)
-        vd.append(vali_data)
-
-    return args, td, vd
 
 
 def compute_path_data(args: Namespace) -> Path:
