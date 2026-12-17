@@ -10,7 +10,9 @@ from torch import initial_seed
 from tingan.utils import updates_str
 
 
-def load_config(script: str | None = None) -> argparse.Namespace:
+def load_config(
+    script: str | None = None, argv: list | None = None
+) -> argparse.Namespace:
     """
     Load run configuration.
 
@@ -28,7 +30,7 @@ def load_config(script: str | None = None) -> argparse.Namespace:
         type=str,
         help="Input file",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(args=argv)
     with Path(args.input_file).open() as f:
         t_args = argparse.Namespace()
         t_args.__dict__.update(json.load(f))
@@ -36,10 +38,10 @@ def load_config(script: str | None = None) -> argparse.Namespace:
     if script == "sim_with_timellm.py":
         set_fixed_sim_with_timellm_args(t_args)
 
-    return parser.parse_args(namespace=t_args)
+    return parser.parse_args(namespace=t_args, args=[])
 
 
-def gp_config() -> argparse.Namespace:
+def gp_config(argv: list | None = None) -> argparse.Namespace:
     """Parse arguments for the gp.py script."""
     parser = argparse.ArgumentParser()
 
@@ -84,7 +86,7 @@ def gp_config() -> argparse.Namespace:
         help="If True, display figures in the GUI interface.",
     )
 
-    return parser.parse_args()
+    return parser.parse_args(args=argv)
 
 
 def set_fixed_sim_with_timellm_args(args: argparse.Namespace) -> None:
@@ -128,8 +130,7 @@ def setting_str_from_args(args: argparse.Namespace) -> str:
         f"{args.model}_"
         f"{args.llm_model}_"
         f"{args.data}_"
-        f"nr{args.skiprows}"
-        f"-{args.nrows}_"
+        f"nr{args.skiprows}-{args.nrows}_"
         f"{d_updates_per_batch_str}_"
         f"{g_updates_per_batch_str}_"
         f"{d_updates_epochs_str}_"
